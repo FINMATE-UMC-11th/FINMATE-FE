@@ -1,7 +1,6 @@
 import type { Language, Visa } from "../../types/onboarding";
 import { profilePageMessages, visas } from "../../data/onboarding";
 import { useState } from "react";
-import logo from "../../assets/onboarding/logo.png";
 import searchIcon from "../../assets/onboarding/search.svg";
 import "./onboarding.css";
 import ProfileStepTwo from "../../components/onboarding/ProfileStepTwo";
@@ -11,15 +10,18 @@ import ExpiryDatePicker from "../../components/onboarding/ExpiryDatePicker";
 
 type ProfilePageProps = { language?: Language; onNext?: () => void };
 
-export default function ProfilePage({ language = "ko", onNext }: ProfilePageProps) {
+export default function ProfilePage({
+  language = "ko",
+  onNext,
+}: ProfilePageProps) {
   const [step, setStep] = useState(1);
-  const [situation, setSituation] = useState("resident");
+  const [situation, setSituation] = useState<string | null>(null);
   const [visa, setVisa] = useState<Visa | null>(null);
   const [visaOpen, setVisaOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [expiry, setExpiry] = useState("");
   const [work, setWork] = useState<string | null>(null);
-  const [identity, setIdentity] = useState<string | null>(null);
+  const [identity, setIdentity] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
   const text = profilePageMessages[language];
   const situationValues = ["resident", "arriving", "unsure"];
@@ -62,6 +64,8 @@ export default function ProfilePage({ language = "ko", onNext }: ProfilePageProp
         situation={situation}
         visa={visa}
         work={work}
+        identity={identity}
+        expiry={expiry}
         goals={goals}
         onEdit={() => setStep(1)}
         onFinish={onNext}
@@ -71,9 +75,11 @@ export default function ProfilePage({ language = "ko", onNext }: ProfilePageProp
 
   return (
     <main className="profile-page" lang={language}>
-      <section className="profile-card" aria-labelledby="profile-title">
+      <section
+        className="profile-card profile-step-one"
+        aria-labelledby="profile-title"
+      >
         <header className="profile-header">
-          <img src={logo} alt="FINMATE" />
           <span>{text.section}</span>
         </header>
         <div className="profile-progress-label">
@@ -179,10 +185,11 @@ export default function ProfilePage({ language = "ko", onNext }: ProfilePageProp
         </div>
 
         <div className="profile-actions">
-          <button type="button" onClick={() => setStep(2)}>
-            {text.skip}
-          </button>
-          <button type="button" onClick={() => setStep(2)}>
+          <button
+            type="button"
+            disabled={!situation || !visa}
+            onClick={() => setStep(2)}
+          >
             {text.next}
           </button>
         </div>
